@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Readiness Platform</title>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- React Router -->
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+
+    <!-- Recharts Dependencies -->
+    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+
+    <!-- Recharts -->
+    <script src="https://unpkg.com/recharts@2.5.0/umd/Recharts.js"></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'hsl(245, 58%, 51%)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <!-- Application Logic -->
+    <script type="text/babel">
+        const { HashRouter, Routes, Route, Navigate, Link, Outlet, useLocation } = ReactRouterDOM;
+
+        // --- Components ---
+
+        // --- Analysis Logic ---
+
+        const JOB_CATEGORIES = {
+            'Core CS': ['dsa', 'data structures', 'algorithms', 'oop', 'object oriented', 'dbms', 'database management', 'os', 'operating system', 'network', 'computer networks', 'system design', 'distributed systems'],
+            'Languages': ['java', 'python', 'javascript', 'typescript', 'c++', 'c#', 'golang', 'ruby', 'php', 'swift', 'kotlin'],
+            'Web': ['react', 'angular', 'vue', 'next.js', 'node', 'express', 'html', 'css', 'frontend', 'backend', 'full stack', 'rest api', 'graphql'],
+            'Data': ['sql', 'mysql', 'postgresql', 'mongodb', 'redis', 'elasticsearch', 'kafka', 'spark', 'hadoop', 'pandas', 'numpy'],
+            'Cloud/DevOps': ['aws', 'azure', 'gcp', 'docker', 'kubernetes', 'jenkins', 'ci/cd', 'linux', 'git', 'terraform'],
+            'Testing': ['selenium', 'cypress', 'playwright', 'junit', 'pytest', 'jest', 'manual testing', 'automation']
+        };
+
+        const INTERVIEW_QUESTIONS = {
+            'Core CS': [
+                { q: "Explain the difference between a process and a thread.", a: "A process is an independent program in execution with its own memory space. A thread is a lightweight unit of execution within a process that shares the process's memory. Switching threads is faster than switching processes." },
+                { q: "How does a HashMap work internally?", a: "HashMap uses hashing to store data in key-value pairs. It calculates a hash code for the key to find the index in an array (bucket). Collisions are handled using linked lists or balanced trees (in Java 8+)." },
+                { q: "Explain the CAP theorem in distributed systems.", a: "CAP stands for Consistency, Availability, and Partition tolerance. The theorem states that a distributed data store can only provide two of these three guarantees simultaneously." },
+                { q: "What are the ACID properties in databases?", a: "ACID stands for Atomicity (all or nothing), Consistency (valid state), Isolation (transactions don't interfere), and Durability (saved data persists)." },
+                { q: "Describe the TCP handshake process.", a: "It's a 3-way handshake: 1. SYN: Client sends SYN to Server. 2. SYN-ACK: Server responds with SYN-ACK. 3. ACK: Client sends ACK back. Connection is then established." }
+            ],
+            'Languages': [
+                { q: "Explain memory management in your primary language.", a: "In Java/Python, memory is managed significantly by the Garbage Collector (GC), which automatically frees up memory used by objects that are no longer referenced. In C++, developers must manually allocate and deallocate memory." },
+                { q: "What is the difference between specific interface and abstract class?", a: "An interface defines a contract (what to do) and supports multiple inheritance. An abstract class provides a base implementation (how to do some of it) and supports single inheritance." },
+                { q: "How does garbage collection work?", a: "GC runs in the background, identifying objects that are no longer reachable from the root of the application and reclaiming their memory. Strategies include Mark-and-Sweep and Generational Collection." },
+                { q: "Explain polymorphism with real-world examples.", a: "Polymorphism allows objects to be treated as instances of their parent class. Example: A 'Shape' class has a 'draw()' method. Subclasses 'Circle' and 'Square' implement 'draw()' differently, but both can be called via a 'Shape' reference." },
+                { q: "How do you handle exceptions effectively?", a: "Use try-catch blocks for recoverable errors. Catch specific exceptions rather than generic ones. Use 'finally' for cleanup resources. Don't swallow exceptions silently." }
+            ],
+            'Web': [
+                { q: "Explain the Virtual DOM and how it boosts performance.", a: "Virtual DOM is a lightweight copy of the real DOM. When state changes, React updates the Virtual DOM, diffs it with the previous version, and only updates the changed elements in the real DOM (Reconciliation), which is faster." },
+                { q: "What is the difference between LocalStorage, SessionStorage, and Cookies?", a: "LocalStorage persists until explicitly cleared (5MB+). SessionStorage persists only for the tab session. Cookies are smaller (4KB), sent with every HTTP request, and used for auth/tracking." },
+                { q: "Explain CORS and how to handle it.", a: "CORS (Cross-Origin Resource Sharing) restricts web pages from making requests to a different domain. To fix it, the server must include 'Access-Control-Allow-Origin' headers to whitelist the client domain." },
+                { q: "What are the key differences between HTTP/1.1 and HTTP/2?", a: "HTTP/2 supports multiplexing (multiple requests over one connection), header compression, and server push, making it significantly faster than HTTP/1.1's sequential loading." },
+                { q: "How do you optimize critical rendering path?", a: "Minimize render-blocking CSS/JS, use async/defer for scripts, compress images, inline critical CSS, and use lazy loading for non-essential assets." }
+            ],
+            'Data': [
+                { q: "Explain the difference between SQL and NoSQL databases.", a: "SQL (Relational) is table-based, structured, and ACID compliant (e.g., MySQL). NoSQL (Non-Relational) is document/key-value based, flexible, and scalable (e.g., MongoDB)." },
+                { q: "What is normalization and why is it important?", a: "Normalization organizes data to reduce redundancy and improve integrity. It involves dividing large tables into smaller, related tables (1NF, 2NF, 3NF)." },
+                { q: "Explain indexing and when it helps vs hurts performance.", a: "Indexing creates a data structure to speed up retrieval (SELECT). However, it slows down writes (INSERT/UPDATE) because the index must also be updated. Use it on columns frequently used in WHERE/JOIN." },
+                { q: "How do you handle database migrations?", a: "Use migration tools (like Flyway, Liquibase, or ORM migrations) to version control schema changes. Apply migrations transactionally to ensure the DB isn't left in a corrupt state." },
+                { q: "Explain the concept of sharding.", a: "Sharding is horizontal scaling where a database is partitioned into smaller chunks (shards) across multiple servers to improve performance and manage large datasets." }
+            ],
+            'Cloud/DevOps': [
+                { q: "What is the difference between a container and a virtual machine?", a: "VMs virtualize the hardware and run a full OS (heavy). Containers virtualize the OS (User space) and share the host kernel (lightweight, fast startup)." },
+                { q: "Explain the concept of Infrastructure as Code.", a: "IaC manages infrastructure using configuration files (code) rather than manual GUI processes. Tools like Terraform allow versioning, reproducibility, and automation of infra." },
+                { q: "How does load balancing work?", a: "A Load Balancer distributes incoming network traffic across multiple servers to ensure no single server is overwhelmed, improving availability and responsiveness." },
+                { q: "What is the role of Kubernetes in deployment?", a: "Kubernetes orchestrates container deployment, scaling, and management. It handles self-healing (restarting failed containers), load balancing, and rolling updates." },
+                { q: "Explain the CI/CD pipeline stages.", a: "CI (Continuous Integration): Code commit -> Build -> Test. CD (Continuous Deployment): Staging -> Production. It automates delivery of code changes." }
+            ],
+            'Testing': [
+                { q: "What is the difference between verification and validation?", a: "Verification: 'Are we building the product right?' (Logic, Requirements). Validation: 'Are we building the right product?' (User needs, Acceptance)." },
+                { q: "Explain the testing pyramid.", a: "The pyramid suggests having many Unit Tests (base), fewer Integration Tests (middle), and very few End-to-End/UI Tests (top) for a balanced strategy." },
+                { q: "How do you write effective unit tests?", a: "Tests should be isolated (mock dependencies), deterministic (same result always), and focus on one behavior. Follow AAA: Arrange, Act, Assert." },
+                { q: "What is regression testing?", a: "Re-running functional and non-functional tests to ensure that previously developed and tested software still performs after a change." },
+                { q: "Explain the difference between black-box and white-box testing.", a: "Black-box: Testing functionality without seeing internal code (User perspective). White-box: Testing internal structures/logic (Developer perspective)." }
+            ]
+        };
+
+        // --- Company & Round Logic ---
+
+        const KNOWN_ENTERPRISES = ['google', 'amazon', 'microsoft', 'meta', 'facebook', 'netflix', 'apple', 'adobe', 'salesforce', 'uber', 'linkedin', 'tcs', 'infosys', 'wipro', 'accenture', 'capgemini', 'cognizant', 'ibm', 'oracle', 'cisco', 'intel', 'samsung', 'deloitte', 'kpmg', 'ey', 'pwc', 'jpmc', 'goldman sachs', 'morgan stanley'];
+
+        function inferCompanyData(companyName) {
+            const lowerName = companyName.toLowerCase();
+            const isEnterprise = KNOWN_ENTERPRISES.some(e => lowerName.includes(e));
+
+            if (isEnterprise) {
+                return {
+                    type: 'Enterprise',
+                    size: '2000+ Employees',
+                    industry: 'Tech / Consulting',
+                    focus: 'Data Structures, Algorithms, Core CS Concepts',
+                    description: 'Large scale systems, stability, and process-oriented engineering.'
+                };
+            } else {
+                return {
+                    type: 'Startup / Mid-Size',
+                    size: '< 500 Employees',
+                    industry: 'Product / Tech',
+                    focus: 'Development Speed, Practical Stack Knowledge, Problem Solving',
+                    description: 'Fast-paced environment, ownership, and full-stack capabilities.'
+                };
+            }
+        }
+
+        function generateRoundMapping(companyType, skills) {
+            const rounds = [];
+
+            if (companyType === 'Enterprise') {
+                rounds.push({
+                    name: 'Online Assessment',
+                    desc: 'Aptitude + Medium DSA Problems',
+                    importance: 'Filters 80% of candidates. Speed and accuracy key.'
+                });
+                rounds.push({
+                    name: 'Technical Round 1',
+                    desc: 'DSA (Trees, Graphs, DP) + Core CS',
+                    importance: 'Validates problem solving independent of language.'
+                });
+                rounds.push({
+                    name: 'Technical Round 2',
+                    desc: 'System Design (LLD/HLD) or Advanced DSA',
+                    importance: 'Tests ability to build scalable systems.'
+                });
+                rounds.push({
+                    name: 'Managerial / HR',
+                    desc: 'Behavioral + Culture Fit',
+                    importance: 'Checks team fit and long-term potential.'
+                });
+            } else {
+                rounds.push({
+                    name: 'Screening / Task',
+                    desc: 'Resume check + Take-home assignment',
+                    importance: 'Proof of work. Code quality matters most.'
+                });
+
+                let technicalFocus = 'Live Coding';
+                if (skills['Web'] && skills['Web'].length > 0) technicalFocus = 'React/Node Machine Coding';
+                if (skills['Data'] && skills['Data'].length > 0) technicalFocus = 'SQL + Schema Design';
+
+                rounds.push({
+                    name: 'Technical Deep Dive',
+                    desc: `${technicalFocus} + Past Projects`,
+                    importance: 'Depth of knowledge in your specific stack.'
+                });
+                rounds.push({
+                    name: 'Culture Fit / Founder',
+                    desc: 'Attitude, ownership, and product thinking',
+                    importance: 'Will you thrive in chaos? Are you a builder?'
+                });
+            }
+            return rounds;
+        }
+
+        function analyzeJD(jdText, company, role) {
+            const normalizedText = jdText.toLowerCase();
+
+            // Initialize with all keys empty
+            const extractedSkills = {
+                'Core CS': [],
+                'Languages': [],
+                'Web': [],
+                'Data': [],
+                'Cloud/DevOps': [],
+                'Testing': [],
+                'Other': []
+            };
+
+            let totalSkillsFound = 0;
+
+            // 1. Skill Extraction
+            Object.entries(JOB_CATEGORIES).forEach(([category, keywords]) => {
+                const found = keywords.filter(k => normalizedText.includes(k));
+                if (found.length > 0) {
+                    extractedSkills[category] = found;
+                    totalSkillsFound += found.length;
+                }
+            });
+
+            // If no skills found, fallback
+            if (totalSkillsFound === 0) {
+                extractedSkills['Other'] = ['Communication', 'Problem Solving', 'Basic Coding', 'Projects'];
+            }
+
+            // 2. Company Intel
+            const companyIntel = inferCompanyData(company || 'Unknown');
+            const roundMapping = generateRoundMapping(companyIntel.type, extractedSkills);
+
+            // 3. Score Calculation
+            let baseScore = 35; // Base score
+            baseScore += totalSkillsFound * 2; // +2 per skill found (was per category * 5)
+            if (company) baseScore += 10;
+            if (role) baseScore += 10;
+            if (jdText.length > 800) baseScore += 10;
+            baseScore = Math.min(100, Math.max(0, baseScore));
+
+            // 4. Generate Artifacts
+            const checklist = generateChecklist(extractedSkills);
+            const plan = generate7DayPlan(extractedSkills);
+            const questions = generateQuestions(extractedSkills);
+
+            return {
+                id: Date.now(),
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                company: company || '',
+                role: role || '',
+                jdText,
+                extractedSkills,
+                companyIntel,
+                roundMapping,
+                checklist,
+                plan7Days: plan, // Renamed to match schema request
+                questions,
+                baseScore,
+                finalScore: baseScore,
+                skillConfidenceMap: {}
+            };
+        }
+
+        function generateChecklist(skills) {
+            const rounds = [
+                { name: 'Round 1: Aptitude & Basics', items: ['Quantitative Aptitude', 'Logical Reasoning', 'Verbal Ability', 'Resume Walkthrough'] },
+                { name: 'Round 2: Technical Core', items: ['Data Structures (Arrays, Strings)', 'OOP Concepts', 'DBMS Basics'] },
+                { name: 'Round 3: Advanced Tech', items: ['System Design Basics', 'Project Deep Dive'] },
+                { name: 'Round 4: Managerial/HR', items: ['Behavioral Questions', 'Culture Fit', 'Salary Negotiation'] }
+            ];
+
+            // Customize Round 2 & 3 based on skills
+            if (skills['Web'] && skills['Web'].length > 0) rounds[2].items.push('Frontend/Backend specific questions');
+            if (skills['Data'] && skills['Data'].length > 0) rounds[2].items.push('SQL Queries & Optimization');
+
+            return rounds;
+        }
+
+        function generate7DayPlan(skills) {
+            const plan = [
+                { day: 'Day 1-2', focus: 'Basics & Core CS', tasks: ['Revise OOP & DBMS', 'Practice 5 Easy LeetCode problems'] },
+                { day: 'Day 3-4', focus: 'DSA & Coding', tasks: ['Focus on Arrays, Linked Lists', 'Solve 3 Medium problems'] },
+                { day: 'Day 5', focus: 'Specialization & Projects', tasks: ['Review Resume Projects', 'Prepare Project Architecture explanation'] },
+                { day: 'Day 6', focus: 'Mock Interviews', tasks: ['Peer Mock Interview', 'Review common HR questions'] },
+                { day: 'Day 7', focus: 'Revision', tasks: ['Review weak areas', 'Rest & Mindset'] }
+            ];
+
+            if (skills['Web'] && skills['Web'].length > 0) plan[2].tasks.push('Revise React/Node.js concepts');
+            if (skills['Cloud/DevOps'] && skills['Cloud/DevOps'].length > 0) plan[2].tasks.push('Review Deployment pipelines');
+
+            return plan;
+        }
+
+        function generateQuestions(skills) {
+            let questions = [];
+            Object.keys(skills).forEach(category => {
+                if (INTERVIEW_QUESTIONS[category]) {
+                    // Map to .q property to keep flat array of strings for Dashboard
+                    const categoryQuestions = INTERVIEW_QUESTIONS[category].slice(0, 2).map(item => item.q);
+                    questions = [...questions, ...categoryQuestions];
+                }
+            });
+
+            // Fill with general if not enough
+            if (questions.length < 5) {
+                questions.push("Tell me about yourself.", "What is your greatest strength?");
+            }
+
+            return questions.slice(0, 10);
+        }
+
+        // ... Components Helper ...
+        function CompanyIntelCard({ intel }) {
+            return (
+                <div className="bg-gradient-to-br from-gray-900 to-indigo-900 rounded-xl p-6 text-white shadow-lg">
+                    <div className="flex justify-between items-start mb-4">
+                        <div>
+                            <div className="text-indigo-300 text-xs font-bold uppercase tracking-wider mb-1">Company Identification</div>
+                            <h3 className="text-2xl font-bold">{intel.type}</h3>
+                        </div>
+                        <span className="bg-indigo-500/30 border border-indigo-400/30 px-3 py-1 rounded-full text-xs font-medium">
+                            {intel.size}
+                        </span>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div>
+                            <div className="text-xs text-gray-400 mb-1">Industry Focus</div>
+                            <div className="font-medium">{intel.industry}</div>
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-400 mb-1">Hiring Priority</div>
+                            <div className="font-medium text-indigo-200">{intel.focus}</div>
+                        </div>
+                        <div className="pt-4 border-t border-gray-700/50">
+                            <p className="text-sm text-gray-400 italic">"{intel.description}"</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function RoundTimeline({ rounds }) {
+            return (
+                <div className="relative border-l-2 border-indigo-100 ml-3 space-y-8 py-2">
+                    {rounds.map((round, i) => (
+                        <div key={i} className="relative pl-8">
+                            <div className="absolute -left-2.5 top-0 w-5 h-5 bg-indigo-600 rounded-full border-4 border-white shadow-sm"></div>
+
+                            <div>
+                                <h4 className="text-lg font-bold text-gray-900">{round.name}</h4>
+                                <p className="text-indigo-600 font-medium text-sm mb-1">{round.desc}</p>
+                                <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-600 mt-2 border border-gray-100">
+                                    <span className="font-semibold text-gray-700">Why it matters:</span> {round.importance}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        function DashboardPage() {
+            const { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } = window.Recharts || {};
+            const [history, setHistory] = React.useState([]);
+            const [currentAnalysis, setCurrentAnalysis] = React.useState(null);
+            const [view, setView] = React.useState('dashboard'); // 'dashboard' | 'form'
+
+            // Form State
+            const [company, setCompany] = React.useState('');
+            const [role, setRole] = React.useState('');
+            const [jdText, setJdText] = React.useState('');
+
+            const migrateAnalysis = (analysis) => {
+                // Ensure extractedSkills has all categories
+                const categories = ['Core CS', 'Languages', 'Web', 'Data', 'Cloud/DevOps', 'Testing', 'Other'];
+                if (!analysis.extractedSkills) analysis.extractedSkills = {};
+                categories.forEach(cat => {
+                    if (!analysis.extractedSkills[cat]) analysis.extractedSkills[cat] = [];
+                });
+
+                // Backfill skillConfidenceMap
+                if (!analysis.skillConfidenceMap) {
+                    analysis.skillConfidenceMap = {};
+                    Object.values(analysis.extractedSkills).flat().forEach(skill => {
+                        analysis.skillConfidenceMap[skill] = 'practice';
+                    });
+                }
+
+                // Backfill Scores
+                if (typeof analysis.baseScore === 'undefined') analysis.baseScore = analysis.score || 35;
+                if (typeof analysis.finalScore === 'undefined') analysis.finalScore = analysis.baseScore;
+
+                // Backfill Timestamps
+                if (!analysis.updatedAt) analysis.updatedAt = analysis.createdAt || new Date().toISOString();
+
+                // Company Intel Migration
+                if (!analysis.companyIntel) {
+                    analysis.companyIntel = inferCompanyData(analysis.company || 'Unknown');
+                }
+                if (!analysis.roundMapping) {
+                    analysis.roundMapping = generateRoundMapping(analysis.companyIntel.type, analysis.extractedSkills);
+                }
+
+                // Schema Rename & Fallback
+                if (analysis.plan && !analysis.plan7Days) analysis.plan7Days = analysis.plan;
+                if (!analysis.plan7Days) analysis.plan7Days = generate7DayPlan(analysis.extractedSkills);
+
+                return analysis;
+            };
+
+            React.useEffect(() => {
+                const saved = localStorage.getItem('placement_prep_history');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (!Array.isArray(parsed)) throw new Error("History must be an array");
+
+                        // Robust Filter: Only keep entries with valid ID and extractedSkills
+                        const validHistory = parsed.filter(item => item && item.id && item.extractedSkills).map(migrateAnalysis);
+
+                        setHistory(validHistory);
+                        if (validHistory.length > 0) {
+                            setCurrentAnalysis(validHistory[0]);
+                        } else {
+                            setView('form');
+                        }
+                    } catch (e) {
+                        console.error("Corrupted history detected based on strict schema:", e);
+                        // Do not clear automatically, just ignore corrupted bits if possible, 
+                        // but since we want to recover, we might start fresh or just show empty.
+                        // User requirement: "skip and show error".
+                        alert("One or more saved entries couldn't be loaded due to data corruption. You can create a new analysis.");
+                        // setHistory([]); // Optional: keep empty or try to recover partial
+                        setView('form');
+                    }
+                } else {
+                    setView('form');
+                }
+            }, []);
+
+            const handleAnalyze = (e) => {
+                e.preventDefault();
+
+                // Input Validation
+                if (!jdText || jdText.trim().length === 0) return;
+
+                // Soft Warning for short JD
+                if (jdText.length < 200) {
+                    if (!confirm("This Job Description is quite short (< 200 characters). For deeply personalized results, a full JD is better. Do you want to proceed anyway?")) {
+                        return;
+                    }
+                }
+
+                const result = analyzeJD(jdText, company, role);
+
+                const newHistory = [result, ...history];
+                setHistory(newHistory);
+                localStorage.setItem('placement_prep_history', JSON.stringify(newHistory));
+
+                setCurrentAnalysis(result);
+                setView('dashboard');
+
+                // Reset form
+                setCompany('');
+                setRole('');
+                setJdText('');
+            };
+
+            const handleSkillToggle = (skill) => {
+                if (!currentAnalysis) return;
+
+                const newMap = { ...currentAnalysis.skillConfidenceMap };
+                newMap[skill] = newMap[skill] === 'know' ? 'practice' : 'know';
+
+                // Recalculate Score
+                let scoreChange = 0;
+                Object.values(newMap).forEach(status => {
+                    if (status === 'know') scoreChange += 2;
+                });
+
+                // Clamp score
+                const newFinalScore = Math.min(100, Math.max(0, currentAnalysis.baseScore + scoreChange));
+
+                const updatedAnalysis = {
+                    ...currentAnalysis,
+                    skillConfidenceMap: newMap,
+                    finalScore: newFinalScore,
+                    updatedAt: new Date().toISOString()
+                };
+
+                // Update State
+                setCurrentAnalysis(updatedAnalysis);
+
+                // Update History Persistence
+                // Find index to update specifically, more robust than map if order somehow changed (though id is key)
+                const historyIndex = history.findIndex(item => item.id === updatedAnalysis.id);
+                if (historyIndex !== -1) {
+                    const newHistory = [...history];
+                    newHistory[historyIndex] = updatedAnalysis;
+                    setHistory(newHistory);
+                    localStorage.setItem('placement_prep_history', JSON.stringify(newHistory));
+                }
+            };
+
+            const loadAnalysis = (analysis) => {
+                setCurrentAnalysis(analysis);
+                setView('dashboard');
+            };
+
+            const clearHistory = () => {
+                if (confirm("Are you sure you want to clear all history?")) {
+                    localStorage.removeItem('placement_prep_history');
+                    setHistory([]);
+                    setCurrentAnalysis(null);
+                    setView('form');
+                }
+            };
+
+            const handleDownload = () => {
+                if (!currentAnalysis) return;
+                const text = `
+Placement Readiness Report
+--------------------------
+Role: ${currentAnalysis.role}
+Company: ${currentAnalysis.company}
+Date: ${new Date(currentAnalysis.createdAt).toLocaleDateString()}
+Score: ${currentAnalysis.finalScore}/100
+
+Skills Found:
+${Object.entries(currentAnalysis.extractedSkills).map(([cat, skills]) => `- ${cat}: ${skills.join(', ')}`).join('\n')}
+
+Plan:
+${currentAnalysis.plan7Days.map(d => `${d.day} (${d.focus}): ${d.tasks.join(', ')}`).join('\n')}
+                `.trim();
+
+                navigator.clipboard.writeText(text).then(() => {
+                    alert("Report copied to clipboard!");
+                });
+            };
+
+            if (view === 'form') {
+                return (
+                    <div className="max-w-3xl mx-auto space-y-8">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-3xl font-bold text-gray-900">New Analysis</h2>
+                            {history.length > 0 && (
+                                <button onClick={() => setView('dashboard')} className="text-indigo-600 font-medium hover:text-indigo-800">
+                                    Cancel
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                            <form onSubmit={handleAnalyze} className="space-y-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                                        <input
+                                            type="text"
+                                            required
+                                            value={company}
+                                            onChange={e => setCompany(e.target.value)}
+                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
+                                            placeholder="e.g. Google"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                                        <input
+                                            type="text"
+                                            required
+                                            value={role}
+                                            onChange={e => setRole(e.target.value)}
+                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
+                                            placeholder="e.g. Frontend Engineer"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Job Description</label>
+                                    <textarea
+                                        required
+                                        rows="8"
+                                        value={jdText}
+                                        onChange={e => setJdText(e.target.value)}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none font-mono text-sm"
+                                        placeholder="Paste the full job description here..."
+                                    ></textarea>
+                                    <p className={`mt-2 text-xs text-right ${jdText.length > 0 && jdText.length < 200 ? 'text-orange-500 font-medium' : 'text-gray-500'}`}>
+                                        {jdText.length > 0 && jdText.length < 200 && "⚠️ Short JD: Results might be generic. "}
+                                        {jdText.length} characters (Min 200 recommended).
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    className="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-indigo-700 transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all"
+                                >
+                                    Analyze Job Description
+                                </button>
+                            </form>
+                        </div>
+
+                        {/* History List (Snippet) */}
+                        {history.length > 0 && (
+                            <div className="mt-8">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Analyses</h3>
+                                <div className="space-y-3">
+                                    {history.slice(0, 3).map(item => (
+                                        <div key={item.id} onClick={() => loadAnalysis(item)} className="bg-white p-4 rounded-lg border border-gray-200 hover:border-indigo-300 cursor-pointer transition-colors flex justify-between items-center">
+                                            <div>
+                                                <div className="font-medium text-gray-900">{item.role} at {item.company}</div>
+                                                <div className="text-xs text-gray-500">{new Date(item.createdAt).toLocaleDateString()}</div>
+                                            </div>
+                                            <div className="text-2xl font-bold text-indigo-600">{item.finalScore}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+
+            React.useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [view, currentAnalysis]);
+
+            if (!currentAnalysis) return null;
+
+            // Safety check for Recharts
+            if (!window.Recharts || !RadarChart) {
+                return (
+                    <div className="p-8 text-center text-gray-500">
+                        <p>Loading visualization libraries...</p>
+                        <p className="text-sm mt-2">If this persists, please check your internet connection (Recharts CDN).</p>
+                        <button onClick={() => window.location.reload()} className="mt-4 text-indigo-600 underline">Reload Page</button>
+                    </div>
+                );
+            }
+
+            // Prepare Data for Charts
+            const radarData = Object.keys(JOB_CATEGORIES).map(cat => ({
+                subject: cat,
+                A: currentAnalysis.extractedSkills[cat] ? Math.min(100, currentAnalysis.extractedSkills[cat].length * 20 + 40) : 30, // Mock score logic per category
+                fullMark: 100
+            }));
+
+            return (
+                <div className="space-y-8">
+                    {/* Header */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                                <span className="font-medium text-indigo-600 cursor-pointer" onClick={() => setView('form')}>Analysis History</span>
+                                <i data-lucide="chevron-right" className="w-4 h-4"></i>
+                                <span>Results</span>
+                            </div>
+                            <h2 className="text-3xl font-bold text-gray-900">{currentAnalysis.role}</h2>
+                            <p className="text-gray-500">Targeting {currentAnalysis.company} • {new Date(currentAnalysis.createdAt).toLocaleDateString()}</p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button onClick={() => setView('form')} className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                                New Analysis
+                            </button>
+                            <button onClick={handleDownload} className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium">
+                                Download Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                        {/* 1. Overall Readiness */}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-6">Readiness Score</h3>
+                            <div className="flex flex-col items-center justify-center">
+                                <div className="relative w-48 h-48">
+                                    <svg className="w-full h-full transform -rotate-90">
+                                        <circle
+                                            cx="96"
+                                            cy="96"
+                                            r="88"
+                                            stroke="currentColor"
+                                            strokeWidth="12"
+                                            fill="transparent"
+                                            className="text-gray-100"
+                                        />
+                                        <circle
+                                            cx="96"
+                                            cy="96"
+                                            r="88"
+                                            stroke="currentColor"
+                                            strokeWidth="12"
+                                            fill="transparent"
+                                            strokeDasharray={2 * Math.PI * 88}
+                                            strokeDashoffset={2 * Math.PI * 88 * (1 - currentAnalysis.finalScore / 100)}
+                                            className={`transition-all duration-1000 ease-out ${currentAnalysis.finalScore >= 80 ? 'text-green-500' : currentAnalysis.finalScore >= 50 ? 'text-indigo-600' : 'text-orange-500'}`}
+                                            strokeLinecap="round"
+                                        />
+                                    </svg>
+                                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                                        <div className="text-4xl font-bold text-gray-900">{currentAnalysis.finalScore}</div>
+                                        <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">/ 100</div>
+                                    </div>
+                                </div>
+                                <div className="mt-6 text-center">
+                                    <p className="text-sm text-gray-500 mb-2">Self-assess your skills to adjust score:</p>
+                                    <div className="flex flex-wrap gap-2 justify-center">
+                                        {Object.entries(currentAnalysis.extractedSkills).flatMap(([_, skills]) => skills).slice(0, 5).map(skill => (
+                                            <span key={skill}
+                                                onClick={() => handleSkillToggle(skill)}
+                                                className={`px-2 py-1 text-xs rounded-md font-medium cursor-pointer transition-colors border ${currentAnalysis.skillConfidenceMap && currentAnalysis.skillConfidenceMap[skill] === 'know'
+                                                    ? 'bg-green-100 text-green-700 border-green-200'
+                                                    : 'bg-orange-50 text-orange-700 border-orange-200'
+                                                    }`}
+                                            >
+                                                {skill}
+                                                {currentAnalysis.skillConfidenceMap && currentAnalysis.skillConfidenceMap[skill] === 'know' ? ' ✓' : ' ?'}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 2. Company Intel Card (NEW) */}
+                        <div className="lg:col-span-1">
+                            {currentAnalysis.companyIntel && <CompanyIntelCard intel={currentAnalysis.companyIntel} />}
+                        </div>
+
+                        {/* 3. Skill Radar */}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-1">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Breakdown</h3>
+                            <div className="h-48 w-full">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
+                                        <PolarGrid stroke="#e5e7eb" />
+                                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#6b7280', fontSize: 12 }} />
+                                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                                        <Radar
+                                            name="Skills"
+                                            dataKey="A"
+                                            stroke="#4f46e5"
+                                            strokeWidth={2}
+                                            fill="#4f46e5"
+                                            fillOpacity={0.2}
+                                        />
+                                    </RadarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
+
+                        {/* 4. Interview Round Map (NEW) */}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-1 xl:col-span-1">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Predicted Interview Flow</h3>
+                            {currentAnalysis.roundMapping && <RoundTimeline rounds={currentAnalysis.roundMapping} />}
+                        </div>
+
+                        {/* 3. 7-Day Plan */}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-2 xl:col-span-1 overflow-y-auto max-h-96">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">7-Day Preparation Plan</h3>
+                            <div className="space-y-4">
+                                {currentAnalysis.plan7Days.map((day, i) => (
+                                    <div key={i} className="flex gap-4">
+                                        <div className="flex-shrink-0 w-16 text-sm font-bold text-indigo-600">{day.day}</div>
+                                        <div>
+                                            <div className="font-semibold text-gray-900">{day.focus}</div>
+                                            <ul className="mt-1 list-disc list-inside text-sm text-gray-600">
+                                                {day.tasks.map((task, j) => <li key={j}>{task}</li>)}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* 4. Checklist */}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-2">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Round-wise Checklist</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {currentAnalysis.checklist.map((round, i) => (
+                                    <div key={i} className="bg-gray-50 p-4 rounded-lg">
+                                        <h4 className="font-bold text-gray-900 mb-2">{round.name}</h4>
+                                        <div className="space-y-2">
+                                            {round.items.map((item, j) => (
+                                                <label key={j} className="flex items-start gap-2 cursor-pointer">
+                                                    <input type="checkbox" className="mt-1 text-indigo-600 rounded focus:ring-indigo-500" />
+                                                    <span className="text-sm text-gray-700">{item}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* 5. Questions */}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 xl:col-span-3">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Likely Interview Questions</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {currentAnalysis.questions.map((q, i) => (
+                                    <div key={i} className="p-3 bg-indigo-50 text-indigo-900 rounded-lg text-sm font-medium">
+                                        Q{i + 1}: {q}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        }
+
+        function PlaceholderPage({ title, description }) {
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [title]);
+
+            return (
+                <div>
+                    <div className="mb-8">
+                        <h2 className="text-3xl font-bold text-gray-900">{title}</h2>
+                        <p className="mt-2 text-gray-600">{description}</p>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-50 text-indigo-600 mb-4">
+                            <i data-lucide="construction" className="w-8 h-8"></i>
+                        </div>
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">Under Construction</h3>
+                        <p className="text-gray-500 max-w-md mx-auto">
+                            This module is currently being built. Check back soon for updates on the {title} feature.
+                        </p>
+                        <div className="mt-6">
+                            <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
+                                Notify Me
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+
+        function DashboardLayout() {
+            const location = useLocation();
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+            const [userProfile, setUserProfile] = React.useState({
+                name: 'John Doe',
+                initials: 'JD',
+                title: 'Student'
+            });
+
+            React.useEffect(() => {
+                const loadProfile = () => {
+                    const saved = localStorage.getItem('placement_prep_profile');
+                    if (saved) {
+                        try {
+                            const parsed = JSON.parse(saved);
+                            setUserProfile({
+                                name: parsed.name || 'John Doe',
+                                initials: parsed.initials || 'JD',
+                                title: parsed.title || 'Student'
+                            });
+                        } catch (e) {
+                            console.error("Error loading profile for sidebar", e);
+                        }
+                    }
+                };
+
+                loadProfile();
+
+                // Listen for updates from ProfilePage
+                const handleProfileUpdate = () => loadProfile();
+                window.addEventListener('profileUpdated', handleProfileUpdate);
+                return () => window.removeEventListener('profileUpdated', handleProfileUpdate);
+            }, []);
+
+            const navItems = [
+                { name: 'Dashboard', path: '/dashboard', icon: 'layout-dashboard' },
+                { name: 'Practice', path: '/practice', icon: 'code-2' },
+                { name: 'Assessments', path: '/assessments', icon: 'file-check' },
+                { name: 'Resources', path: '/resources', icon: 'book-open' },
+                { name: 'Proof', path: '/proof', icon: 'award' },
+                { name: 'Profile', path: '/profile', icon: 'user' },
+            ];
+
+            React.useEffect(() => {
+                // Initialize Lucide icons after render
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }); // Run on every render to ensure icons are created
+
+            React.useEffect(() => {
+                // Close mobile menu on navigate
+                setIsMobileMenuOpen(false);
+            }, [location.pathname]);
+
+            return (
+                <div className="flex h-screen bg-gray-50 font-sans">
+                    {/* Sidebar (Desktop) */}
+                    <aside className="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col">
+                        <div className="p-6">
+                            <h1 className="text-2xl font-bold text-indigo-600">Placement Prep</h1>
+                        </div>
+
+                        <nav className="flex-1 px-4 space-y-2">
+                            {navItems.map((item) => {
+                                const isActive = location.pathname === item.path;
+                                return (
+                                    <Link
+                                        key={item.path}
+                                        to={item.path}
+                                        className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${isActive
+                                            ? 'bg-indigo-50 text-indigo-700'
+                                            : 'text-gray-700 hover:bg-gray-100'
+                                            }`}
+                                    >
+                                        <i data-lucide={item.icon} className="w-5 h-5 mr-3"></i>
+                                        {item.name}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+
+                        <div className="p-4 border-t border-gray-200">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
+                                    {userProfile.initials}
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-gray-900">{userProfile.name}</p>
+                                    <p className="text-xs text-gray-500 truncate max-w-[120px]">{userProfile.title}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Mobile Menu Overlay */}
+                    {isMobileMenuOpen && (
+                        <div className="fixed inset-0 z-50 md:hidden">
+                            {/* Backdrop */}
+                            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}></div>
+
+                            {/* Drawer */}
+                            <div className="absolute inset-y-0 left-0 w-64 bg-white shadow-xl flex flex-col transform transition-transform duration-300">
+                                <div className="p-6 flex justify-between items-center border-b border-gray-100">
+                                    <h1 className="text-2xl font-bold text-indigo-600">Menu</h1>
+                                    <button onClick={() => setIsMobileMenuOpen(false)} className="text-gray-500 hover:text-gray-700">
+                                        <i data-lucide="x" className="w-6 h-6"></i>
+                                    </button>
+                                </div>
+                                <nav className="flex-1 px-4 py-4 space-y-2">
+                                    {navItems.map((item) => (
+                                        <Link
+                                            key={item.path}
+                                            to={item.path}
+                                            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${location.pathname === item.path
+                                                ? 'bg-indigo-50 text-indigo-700'
+                                                : 'text-gray-700 hover:bg-gray-50'
+                                                }`}
+                                        >
+                                            <i data-lucide={item.icon} className="w-5 h-5 mr-3"></i>
+                                            {item.name}
+                                        </Link>
+                                    ))}
+                                </nav>
+                                <div className="p-4 border-t border-gray-200 bg-gray-50">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
+                                            {userProfile.initials}
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-gray-900">{userProfile.name}</p>
+                                            <p className="text-xs text-gray-500">{userProfile.title}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Content Area */}
+                    <div className="flex-1 flex flex-col overflow-hidden">
+                        {/* Mobile Header */}
+                        <header className="bg-white border-b border-gray-200 p-4 md:hidden flex justify-between items-center sticky top-0 z-30">
+                            <h1 className="text-xl font-bold text-indigo-600">Placement Prep</h1>
+                            <button
+                                onClick={() => setIsMobileMenuOpen(true)}
+                                className="p-2 rounded-md hover:bg-gray-100 text-gray-700"
+                            >
+                                <i data-lucide="menu" className="w-6 h-6"></i>
+                            </button>
+                        </header>
+
+                        {/* Page Content */}
+                        <main className="flex-1 overflow-auto p-4 md:p-8">
+                            <Outlet />
+                        </main>
+                    </div>
+                </div>
+            );
+        }
+
+        function LandingPage() {
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, []);
+
+            return (
+                <div className="min-h-screen bg-white flex flex-col">
+                    {/* Navbar */}
+                    <nav className="border-b border-gray-100">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+                            <div className="text-2xl font-bold text-indigo-600">Placement Prep</div>
+                            <div>
+                                <Link to="/dashboard" className="text-gray-600 hover:text-indigo-600 font-medium px-4">Sign In</Link>
+                                <Link to="/dashboard" className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">Get Started</Link>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Hero Section */}
+                    <main className="flex-1">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+                            <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight mb-6">
+                                Ace Your Placement
+                            </h1>
+                            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-10">
+                                Practice, assess, and prepare for your dream job with our comprehensive readiness platform.
+                            </p>
+                            <Link
+                                to="/dashboard"
+                                className="inline-flex items-center px-8 py-4 border border-transparent text-lg font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:text-xl md:px-10 shadow-lg hover:shadow-xl transition-all"
+                            >
+                                Get Started
+                                <i data-lucide="arrow-right" className="ml-2 w-5 h-5"></i>
+                            </Link>
+                        </div>
+
+                        {/* Features Grid */}
+                        <div className="bg-gray-50 py-20">
+                            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    {/* Card 1 */}
+                                    <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                                        <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600 mb-4">
+                                            <i data-lucide="code-2" className="w-6 h-6"></i>
+                                        </div>
+                                        <h3 className="text-xl font-bold text-gray-900 mb-2">Practice Problems</h3>
+                                        <p className="text-gray-600">Solve curated coding challenges to sharpen your algorithmic skills.</p>
+                                    </div>
+
+                                    {/* Card 2 */}
+                                    <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                                        <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600 mb-4">
+                                            <i data-lucide="video" className="w-6 h-6"></i>
+                                        </div>
+                                        <h3 className="text-xl font-bold text-gray-900 mb-2">Mock Interviews</h3>
+                                        <p className="text-gray-600">Simulate real verify scenarios with AI-driven mock interviews.</p>
+                                    </div>
+
+                                    {/* Card 3 */}
+                                    <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                                            <i data-lucide="bar-chart-2" className="w-6 h-6"></i>
+                                        </div>
+                                        <h3 className="text-xl font-bold text-gray-900 mb-2">Track Progress</h3>
+                                        <p className="text-gray-600">Monitor your growth with detailed analytics and performance insights.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-white border-t border-gray-200 py-8">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                            <p className="text-gray-500 text-sm">© 2026 Placement Prep Platform. All rights reserved.</p>
+                            <div className="flex space-x-6">
+                                <a href="#" className="text-gray-400 hover:text-gray-500">
+                                    <span className="sr-only">Twitter</span>
+                                    <i data-lucide="twitter" className="w-5 h-5"></i>
+                                </a>
+                                <a href="#" className="text-gray-400 hover:text-gray-500">
+                                    <span className="sr-only">GitHub</span>
+                                    <i data-lucide="github" className="w-5 h-5"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+        function PracticePage() {
+            const [selectedCategory, setSelectedCategory] = React.useState('Core CS');
+            const [expandedQuestions, setExpandedQuestions] = React.useState({});
+
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [selectedCategory, expandedQuestions]);
+
+            const toggleQuestion = (idx) => {
+                setExpandedQuestions(prev => ({
+                    ...prev,
+                    [idx]: !prev[idx]
+                }));
+            };
+
+            return (
+                <div className="max-w-6xl mx-auto space-y-8">
+                    <div>
+                        <h2 className="text-3xl font-bold text-gray-900">Practice Arena</h2>
+                        <p className="mt-2 text-gray-600">Master frequently asked interview questions by topic.</p>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row gap-8">
+                        {/* Sidebar: Categories */}
+                        <div className="w-full md:w-64 flex-shrink-0">
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden sticky top-8">
+                                <div className="p-4 bg-gray-50 border-b border-gray-200 font-semibold text-gray-700">
+                                    Topics
+                                </div>
+                                <div className="p-2 space-y-1">
+                                    {Object.keys(INTERVIEW_QUESTIONS).map(cat => (
+                                        <button
+                                            key={cat}
+                                            onClick={() => setSelectedCategory(cat)}
+                                            className={`w-full text-left px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedCategory === cat
+                                                ? 'bg-indigo-50 text-indigo-700'
+                                                : 'text-gray-600 hover:bg-gray-50'
+                                                }`}
+                                        >
+                                            {cat}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Main: Questions */}
+                        <div className="flex-1 space-y-4">
+                            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm">
+                                    {selectedCategory}
+                                </span>
+                                <span className="text-sm font-normal text-gray-500">
+                                    {INTERVIEW_QUESTIONS[selectedCategory].length} Questions
+                                </span>
+                            </h3>
+
+                            {INTERVIEW_QUESTIONS[selectedCategory].map((item, i) => (
+                                <div key={i} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 transition-all hover:shadow-md">
+                                    <div className="flex justify-between items-start gap-4 cursor-pointer" onClick={() => toggleQuestion(i)}>
+                                        <h4 className="font-semibold text-gray-900 text-lg">
+                                            {i + 1}. {item.q}
+                                        </h4>
+                                        <button className="text-gray-400 hover:text-indigo-600">
+                                            <i data-lucide={expandedQuestions[i] ? "chevron-up" : "chevron-down"} className="w-5 h-5"></i>
+                                        </button>
+                                    </div>
+
+                                    {expandedQuestions[i] && (
+                                        <div className="mt-4 pt-4 border-t border-gray-100 text-gray-600 text-sm leading-relaxed bg-gray-50 p-4 rounded-lg">
+                                            <div className="flex gap-2 mb-2 text-indigo-600 font-medium items-center">
+                                                <i data-lucide="lightbulb" className="w-4 h-4"></i>
+                                                <span>Key Concept</span>
+                                            </div>
+                                            <p>
+                                                {item.a}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function AssessmentsPage() {
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, []);
+
+            const assessments = [
+                { id: 1, title: 'Full Stack Mock 1', duration: '90 mins', questions: 45, difficulty: 'Hard', status: 'Pending', url: 'https://www.hackerrank.com/test/full-stack-web-developer-challenge' },
+                { id: 2, title: 'Frontend Basics', duration: '45 mins', questions: 30, difficulty: 'Medium', status: 'Completed', score: '85%', url: 'https://frontendeval.com/' },
+                { id: 3, title: 'Data Structures 1', duration: '60 mins', questions: 25, difficulty: 'Hard', status: 'Pending', url: 'https://leetcode.com/problemset/all/' },
+                { id: 4, title: 'SQL & Database', duration: '40 mins', questions: 20, difficulty: 'Easy', status: 'Pending', url: 'https://sqlzoo.net/' }
+            ];
+
+            return (
+                <div className="max-w-6xl mx-auto space-y-8">
+                    <div>
+                        <h2 className="text-3xl font-bold text-gray-900">Assessments</h2>
+                        <p className="mt-2 text-gray-600">Test your knowledge with curated mock exams.</p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {assessments.map(test => (
+                            <div key={test.id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className={`px-3 py-1 rounded-full text-xs font-semibold ${test.difficulty === 'Hard' ? 'bg-red-100 text-red-700' :
+                                        test.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                                            'bg-green-100 text-green-700'
+                                        }`}>
+                                        {test.difficulty}
+                                    </div>
+                                    {test.status === 'Completed' ? (
+                                        <div className="flex items-center text-green-600 font-bold">
+                                            <i data-lucide="check-circle" className="w-4 h-4 mr-1"></i> {test.score}
+                                        </div>
+                                    ) : (
+                                        <a
+                                            href={test.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-indigo-600 hover:text-indigo-800 font-medium text-sm flex items-center"
+                                        >
+                                            Start Now <span className="ml-1">&rarr;</span>
+                                        </a>
+                                    )}
+                                </div>
+                                <h3 className="text-xl font-bold text-gray-900 mb-2">{test.title}</h3>
+                                <div className="flex items-center gap-4 text-sm text-gray-500">
+                                    <div className="flex items-center"><i data-lucide="clock" className="w-4 h-4 mr-1"></i> {test.duration}</div>
+                                    <div className="flex items-center"><i data-lucide="help-circle" className="w-4 h-4 mr-1"></i> {test.questions} Qs</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function ResourcesPage() {
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, []);
+
+            const resources = [
+                {
+                    category: 'Cheat Sheets', items: [
+                        { name: 'Big O Notation Chart', url: 'https://www.bigocheatsheet.com/' },
+                        { name: 'React Hooks Guide', url: 'https://react.dev/reference/react' },
+                        { name: 'SQL Commands Reference', url: 'https://www.w3schools.com/sql/sql_quickref.asp' }
+                    ]
+                },
+                {
+                    category: 'Video Tutorials', items: [
+                        { name: 'System Design Crash Course', url: 'https://github.com/donnemartin/system-design-primer' },
+                        { name: 'Dynamic Programming Patterns', url: 'https://leetcode.com/discuss/general-discussion/458695/dynamic-programming-patterns' },
+                        { name: 'CSS Grid Masterclass', url: 'https://css-tricks.com/snippets/css/complete-guide-grid/' }
+                    ]
+                },
+                {
+                    category: 'Practice Platforms', items: [
+                        { name: 'LeetCode Top 75', url: 'https://leetcode.com/studyplan/leetcode-75/' },
+                        { name: 'NeetCode Roadmap', url: 'https://neetcode.io/roadmap' },
+                        { name: 'Frontend Mentor', url: 'https://www.frontendmentor.io/' }
+                    ]
+                }
+            ];
+
+            return (
+                <div className="max-w-6xl mx-auto space-y-8">
+                    <div>
+                        <h2 className="text-3xl font-bold text-gray-900">Learning Resources</h2>
+                        <p className="mt-2 text-gray-600">Handpicked materials to boost your preparation.</p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {resources.map((res, idx) => (
+                            <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
+                                        <i data-lucide={idx === 0 ? "file-text" : idx === 1 ? "video" : "external-link"} className="w-5 h-5"></i>
+                                    </div>
+                                    <h3 className="font-bold text-gray-900">{res.category}</h3>
+                                </div>
+                                <ul className="space-y-3">
+                                    {res.items.map((item, i) => (
+                                        <li key={i}>
+                                            <a
+                                                href={item.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex items-center text-gray-600 hover:text-indigo-600 cursor-pointer group transition-colors"
+                                            >
+                                                <i data-lucide="chevron-right" className="w-4 h-4 mr-2 text-gray-400 group-hover:text-indigo-600"></i>
+                                                {item.name}
+                                                <i data-lucide="external-link" className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function TestPage() {
+            const [checklist, setChecklist] = React.useState({
+                jdValidation: false,
+                shortJdWarning: false,
+                skillsExtraction: false,
+                roundMapping: false,
+                scoreDeterministic: false,
+                skillToggles: false,
+                changesPersist: false,
+                historySaves: false,
+                exportButtons: false,
+                noConsoleErrors: false
+            });
+
+            React.useEffect(() => {
+                const saved = localStorage.getItem('prp_test_checklist');
+                if (saved) {
+                    try {
+                        setChecklist(JSON.parse(saved));
+                    } catch (e) { console.error(e); }
+                }
+            }, []);
+
+            const toggleItem = (key) => {
+                const newState = { ...checklist, [key]: !checklist[key] };
+                setChecklist(newState);
+                localStorage.setItem('prp_test_checklist', JSON.stringify(newState));
+            };
+
+            const resetChecklist = () => {
+                if (confirm("Reset all checks?")) {
+                    const newState = Object.keys(checklist).reduce((acc, key) => ({ ...acc, [key]: false }), {});
+                    setChecklist(newState);
+                    localStorage.setItem('prp_test_checklist', JSON.stringify(newState));
+                }
+            };
+
+            const passedCount = Object.values(checklist).filter(Boolean).length;
+            const items = [
+                { key: 'jdValidation', label: 'JD required validation works' },
+                { key: 'shortJdWarning', label: 'Short JD warning shows for <200 chars' },
+                { key: 'skillsExtraction', label: 'Skills extraction groups correctly' },
+                { key: 'roundMapping', label: 'Round mapping changes based on company + skills' },
+                { key: 'scoreDeterministic', label: 'Score calculation is deterministic' },
+                { key: 'skillToggles', label: 'Skill toggles update score live' },
+                { key: 'changesPersist', label: 'Changes persist after refresh' },
+                { key: 'historySaves', label: 'History saves and loads correctly' },
+                { key: 'exportButtons', label: 'Export buttons copy the correct content' },
+                { key: 'noConsoleErrors', label: 'No console errors on core pages' }
+            ];
+
+            return (
+                <div className="min-h-screen bg-gray-50 p-8 font-sans">
+                    <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold text-gray-900">Test Checklist</h2>
+                            <div className={`px-4 py-2 rounded-full font-bold ${passedCount === 10 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                                Tests Passed: {passedCount} / 10
+                            </div>
+                        </div>
+
+                        {passedCount < 10 && (
+                            <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center">
+                                <i data-lucide="alert-circle" className="w-5 h-5 mr-2"></i>
+                                Fix issues before shipping.
+                            </div>
+                        )}
+
+                        <div className="space-y-4 mb-8">
+                            {items.map(item => (
+                                <label key={item.key} className="flex items-start p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-gray-200">
+                                    <input
+                                        type="checkbox"
+                                        checked={checklist[item.key]}
+                                        onChange={() => toggleItem(item.key)}
+                                        className="mt-1 w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 border-gray-300"
+                                    />
+                                    <div className="ml-3">
+                                        <span className={`text-md font-medium ${checklist[item.key] ? 'text-gray-900' : 'text-gray-700'}`}>
+                                            {item.label}
+                                        </span>
+                                    </div>
+                                </label>
+                            ))}
+                        </div>
+
+                        <div className="flex justify-between pt-6 border-t border-gray-100">
+                            <button onClick={resetChecklist} className="text-gray-500 hover:text-gray-700 font-medium">
+                                Reset checklist
+                            </button>
+
+                            {passedCount === 10 ? (
+                                <Link to="/prp/08-ship" className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 font-bold shadow-md hover:shadow-lg transition-all flex items-center">
+                                    Proceed to Ship <i data-lucide="arrow-right" className="w-4 h-4 ml-2"></i>
+                                </Link>
+                            ) : (
+                                <button disabled className="bg-gray-300 text-gray-500 px-6 py-2 rounded-lg cursor-not-allowed font-medium">
+                                    Locked
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ShipPage() {
+            const [canShip, setCanShip] = React.useState(false);
+
+            React.useEffect(() => {
+                const saved = localStorage.getItem('prp_test_checklist');
+                if (saved) {
+                    try {
+                        const checklist = JSON.parse(saved);
+                        const allPassed = Object.values(checklist).length >= 10 && Object.values(checklist).every(Boolean);
+                        setCanShip(allPassed);
+                    } catch (e) { setCanShip(false); }
+                }
+            }, []);
+
+            if (!canShip) {
+                return (
+                    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+                        <div className="text-center">
+                            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="lock" className="w-8 h-8"></i>
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-2">Access Locked</h2>
+                            <p className="text-gray-600 mb-6">You must pass all 10 tests before shipping.</p>
+                            <Link to="/prp/07-test" className="text-indigo-600 hover:text-indigo-800 font-medium font-sans">
+                                &larr; Back to Checklist
+                            </Link>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center font-sans p-4 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-900 to-gray-900 opacity-50"></div>
+                    <div className="relative z-10 text-center max-w-2xl">
+                        <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(34,197,94,0.5)] animate-bounce">
+                            <i data-lucide="rocket" className="w-12 h-12 text-white"></i>
+                        </div>
+                        <h1 className="text-5xl font-extrabold mb-6 tracking-tight">Ready for Launch</h1>
+                        <p className="text-xl text-gray-300 mb-10 leading-relaxed">
+                            All systems nominal. The Placement Readiness Platform is strictly validated and ready for student deployment.
+                        </p>
+                        <div className="bg-gray-800 rounded-xl p-6 border border-gray-700 shadow-2xl">
+                            <h3 className="text-sm uppercase tracking-widest text-gray-500 mb-4 font-semibold">Deployment Status</h3>
+                            <div className="flex justify-between items-center text-green-400 font-mono">
+                                <span>Tests Passed</span>
+                                <span>10/10</span>
+                            </div>
+                            <div className="flex justify-between items-center text-green-400 font-mono mt-2">
+                                <span>Data Validation</span>
+                                <span>Strict</span>
+                            </div>
+                            <div className="flex justify-between items-center text-green-400 font-mono mt-2">
+                                <span>Version</span>
+                                <span>v1.0.0-gold</span>
+                            </div>
+                        </div>
+                        <div className="mt-8">
+                            <Link to="/" className="inline-block bg-white text-gray-900 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition-colors">
+                                Open Platform
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ProfilePage() {
+            const [isEditing, setIsEditing] = React.useState(false);
+            const [profile, setProfile] = React.useState({
+                name: 'John Doe',
+                title: 'Computer Science Undergrad',
+                initials: 'JD',
+                college: 'Tech Institute',
+                year: 'Final Year',
+                cgpa: '8.5',
+                branch: 'CSE'
+            });
+
+            React.useEffect(() => {
+                const saved = localStorage.getItem('placement_prep_profile');
+                if (saved) {
+                    try {
+                        setProfile(JSON.parse(saved));
+                    } catch (e) {
+                        console.error("Failed to load profile", e);
+                    }
+                }
+            }, []);
+
+
+            const handleSave = () => {
+                localStorage.setItem('placement_prep_profile', JSON.stringify(profile));
+                window.dispatchEvent(new Event('profileUpdated')); // Notify other components
+                setIsEditing(false);
+            };
+
+            const handleChange = (field, value) => {
+                setProfile(prev => {
+                    const newState = { ...prev, [field]: value };
+                    if (field === 'name') {
+                        const parts = value.trim().split(' ');
+                        if (parts.length >= 2) {
+                            newState.initials = (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+                        } else if (parts.length === 1 && parts[0].length > 0) {
+                            newState.initials = parts[0].substring(0, 2).toUpperCase();
+                        } else {
+                            newState.initials = ''; // Handle empty name
+                        }
+                    }
+                    return newState;
+                });
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto space-y-8">
+                    <div>
+                        <h2 className="text-3xl font-bold text-gray-900">My Profile</h2>
+                        <p className="mt-2 text-gray-600">Manage your account and preferences.</p>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="h-32 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
+                        <div className="px-8 pb-8">
+                            <div className="relative flex justify-between items-end -mt-12 mb-6">
+                                <div className="flex items-end gap-6">
+                                    <div className="w-24 h-24 bg-white rounded-full p-1 shadow-lg">
+                                        <div className="w-full h-full bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold text-2xl">
+                                            {profile.initials}
+                                        </div>
+                                    </div>
+                                    <div className="mb-2 flex-1">
+                                        {isEditing ? (
+                                            <div className="space-y-2">
+                                                <input
+                                                    type="text"
+                                                    value={profile.name}
+                                                    onChange={(e) => handleChange('name', e.target.value)}
+                                                    className="block w-full text-2xl font-bold text-gray-900 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                />
+                                                <input
+                                                    type="text"
+                                                    value={profile.title}
+                                                    onChange={(e) => handleChange('title', e.target.value)}
+                                                    className="block w-full text-gray-500 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <h3 className="text-2xl font-bold text-gray-900">{profile.name}</h3>
+                                                <p className="text-gray-500">{profile.title}</p>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                                <div>
+                                    {isEditing ? (
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => setIsEditing(false)}
+                                                className="bg-white border border-gray-300 text-gray-700 font-medium px-4 py-2 rounded-lg hover:bg-gray-50"
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                onClick={handleSave}
+                                                className="bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700"
+                                            >
+                                                Save Changes
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            onClick={() => setIsEditing(true)}
+                                            className="bg-white border border-gray-300 text-gray-700 font-medium px-4 py-2 rounded-lg hover:bg-gray-50 mb-2"
+                                        >
+                                            Edit Profile
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="space-y-4">
+                                    <h4 className="font-semibold text-gray-900 border-b border-gray-200 pb-2">Academic Details</h4>
+                                    <div className="grid grid-cols-2 gap-4 text-sm">
+                                        {[
+                                            { label: 'College', key: 'college' },
+                                            { label: 'Year', key: 'year' },
+                                            { label: 'CGPA', key: 'cgpa' },
+                                            { label: 'Branch', key: 'branch' },
+                                        ].map((field) => (
+                                            <div key={field.key}>
+                                                <p className="text-gray-500">{field.label}</p>
+                                                {isEditing ? (
+                                                    <input
+                                                        type="text"
+                                                        value={profile[field.key]}
+                                                        onChange={(e) => handleChange(field.key, e.target.value)}
+                                                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                                    />
+                                                ) : (
+                                                    <p className="font-medium text-gray-900">{profile[field.key]}</p>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <h4 className="font-semibold text-gray-900 border-b border-gray-200 pb-2">Platform Stats</h4>
+                                    <div className="grid grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <p className="text-gray-500">Analyses</p>
+                                            <p className="font-medium text-gray-900">12</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-gray-500">Practice Score</p>
+                                            <p className="font-medium text-gray-900">Top 10%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ProofPage() {
+            const [steps, setSteps] = React.useState([
+                { id: 1, label: 'Project Setup & Routing', status: 'Completed' },
+                { id: 2, label: 'Dashboard & Analytics', status: 'Completed' },
+                { id: 3, label: 'Job Analysis Engine', status: 'Completed' },
+                { id: 4, label: 'History & Persistence', status: 'Completed' },
+                { id: 5, label: 'Practice Arena', status: 'Completed' },
+                { id: 6, label: 'Mock Assessments', status: 'Completed' },
+                { id: 7, label: 'Resource Library', status: 'Completed' },
+                { id: 8, label: 'Profile System', status: 'Completed' },
+            ]);
+
+            const [title, setTitle] = React.useState("Proof of Work");
+            const [status, setStatus] = React.useState('In Progress');
+            const [submission, setSubmission] = React.useState({
+                lovable: '',
+                github: '',
+                deployed: ''
+            });
+            const [errors, setErrors] = React.useState({});
+
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+                const saved = localStorage.getItem('prp_final_submission');
+                if (saved) {
+                    try {
+                        setSubmission(JSON.parse(saved));
+                    } catch (e) { }
+                }
+            }, []);
+
+            React.useEffect(() => {
+                const validateStatus = () => {
+                    // 1. All steps completed (Hardcoded as true for now as they are built)
+                    const stepsOk = steps.every(s => s.status === 'Completed');
+
+                    // 2. Checklist passed
+                    let checklistOk = false;
+                    try {
+                        const savedChecklist = JSON.parse(localStorage.getItem('prp_test_checklist') || '{}');
+                        checklistOk = Object.values(savedChecklist).length >= 10 && Object.values(savedChecklist).every(Boolean);
+                    } catch (e) { }
+
+                    // 3. URLs valid
+                    const urlsOk = isValidUrl(submission.lovable) && isValidUrl(submission.github) && isValidUrl(submission.deployed);
+
+                    if (stepsOk && checklistOk && urlsOk) {
+                        setStatus('Shipped');
+                    } else {
+                        setStatus('In Progress');
+                    }
+                };
+
+                validateStatus();
+            }, [submission, steps]);
+
+            const isValidUrl = (string) => {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            };
+
+            const handleChange = (field, value) => {
+                const newSubmission = { ...submission, [field]: value };
+                setSubmission(newSubmission);
+                localStorage.setItem('prp_final_submission', JSON.stringify(newSubmission));
+
+                if (value && !isValidUrl(value)) {
+                    setErrors(prev => ({ ...prev, [field]: 'Invalid URL' }));
+                } else {
+                    setErrors(prev => {
+                        const newErrs = { ...prev };
+                        delete newErrs[field];
+                        return newErrs;
+                    });
+                }
+            };
+
+            const handleCopy = () => {
+                const text = `
+------------------------------------------
+Placement Readiness Platform — Final Submission
+
+Lovable Project: ${submission.lovable}
+GitHub Repository: ${submission.github}
+Live Deployment: ${submission.deployed}
+
+Core Capabilities:
+- JD skill extraction (deterministic)
+- Round mapping engine
+- 7-day prep plan
+- Interactive readiness scoring
+- History persistence
+------------------------------------------
+`.trim();
+                navigator.clipboard.writeText(text).then(() => alert("Submission copied to clipboard!"));
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50 p-8 font-sans">
+                    <div className="max-w-5xl mx-auto space-y-8 pb-12">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <h2 className="text-3xl font-bold text-gray-900">Proof of Work</h2>
+                                <p className="mt-2 text-gray-600">Verify your build and ship your product.</p>
+                            </div>
+                            <div className={`px-6 py-2 rounded-full font-bold text-lg ${status === 'Shipped' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
+                                {status === 'Shipped' ? '🚀 Shipped' : 'construction In Progress'}
+                            </div>
+                        </div>
+
+                        {status === 'Shipped' && (
+                            <div className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-8 rounded-xl shadow-2xl border border-gray-700 relative overflow-hidden">
+                                <div className="relative z-10">
+                                    <h3 className="text-2xl font-bold mb-4">You built a real product.</h3>
+                                    <p className="text-lg text-gray-300 max-w-2xl leading-relaxed">
+                                        Not a tutorial. Not a clone. A structured tool that solves a real problem.
+                                        <br /><br />
+                                        This is your proof of work.
+                                    </p>
+                                </div>
+                                <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-white/10 to-transparent"></div>
+                                <i data-lucide="award" className="absolute right-8 bottom-8 w-24 h-24 text-white/10"></i>
+                            </div>
+                        )}
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            {/* Left: Steps Overview */}
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center">
+                                    <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-3">
+                                        <span className="font-bold">1</span>
+                                    </div>
+                                    Build Steps
+                                </h3>
+                                <div className="space-y-4">
+                                    {steps.map(step => (
+                                        <div key={step.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                            <span className="font-medium text-gray-700">{step.label}</span>
+                                            <div className="flex items-center text-green-600 text-sm font-bold bg-white px-3 py-1 rounded-full border border-green-100 shadow-sm">
+                                                <i data-lucide="check" className="w-3 h-3 mr-1"></i>
+                                                {step.status}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Right: Artifacts & Actions */}
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center">
+                                    <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-3">
+                                        <span className="font-bold">2</span>
+                                    </div>
+                                    Submission Artifacts
+                                </h3>
+
+                                <div className="space-y-5">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Lovable Project Link <span className="text-red-500">*</span></label>
+                                        <input
+                                            type="text"
+                                            placeholder="https://lovable.dev/..."
+                                            value={submission.lovable}
+                                            onChange={(e) => handleChange('lovable', e.target.value)}
+                                            className={`block w-full rounded-md shadow-sm sm:text-sm p-3 border ${errors.lovable ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-indigo-500 focus:border-indigo-500'}`}
+                                        />
+                                        {errors.lovable && <p className="mt-1 text-sm text-red-600">{errors.lovable}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">GitHub Repository <span className="text-red-500">*</span></label>
+                                        <input
+                                            type="text"
+                                            placeholder="https://github.com/..."
+                                            value={submission.github}
+                                            onChange={(e) => handleChange('github', e.target.value)}
+                                            className={`block w-full rounded-md shadow-sm sm:text-sm p-3 border ${errors.github ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-indigo-500 focus:border-indigo-500'}`}
+                                        />
+                                        {errors.github && <p className="mt-1 text-sm text-red-600">{errors.github}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Live Deployment URL <span className="text-red-500">*</span></label>
+                                        <input
+                                            type="text"
+                                            placeholder="https://..."
+                                            value={submission.deployed}
+                                            onChange={(e) => handleChange('deployed', e.target.value)}
+                                            className={`block w-full rounded-md shadow-sm sm:text-sm p-3 border ${errors.deployed ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-indigo-500 focus:border-indigo-500'}`}
+                                        />
+                                        {errors.deployed && <p className="mt-1 text-sm text-red-600">{errors.deployed}</p>}
+                                    </div>
+                                </div>
+
+                                <div className="mt-8 pt-6 border-t border-gray-100">
+                                    <button
+                                        onClick={handleCopy}
+                                        className="w-full flex items-center justify-center bg-gray-900 border border-transparent rounded-lg py-3 px-4 text-sm font-bold text-white hover:bg-black shadow-lg hover:shadow-xl transition-all"
+                                    >
+                                        <i data-lucide="copy" className="w-4 h-4 mr-2"></i>
+                                        Copy Final Submission
+                                    </button>
+                                    <p className="text-xs text-gray-500 text-center mt-3">
+                                        Only copy when status is <span className="font-bold text-green-600">Shipped</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            return (
+                <HashRouter>
+                    <Routes>
+
+                        {/* Internal Workflow Routes */}
+                        <Route path="/prp/07-test" element={<TestPage />} />
+                        <Route path="/prp/08-ship" element={<ShipPage />} />
+                        <Route path="/proof" element={<ProofPage />} />
+
+                        {/* Public Route */}
+                        <Route path="/" element={<LandingPage />} />
+
+                        {/* Dashboard Routes */}
+                        <Route path="/" element={<DashboardLayout />}>
+                            <Route path="dashboard" element={<DashboardPage />} />
+                            <Route path="practice" element={<PracticePage />} />
+                            <Route path="assessments" element={<AssessmentsPage />} />
+                            <Route path="resources" element={<ResourcesPage />} />
+                            <Route path="profile" element={<ProfilePage />} />
+                        </Route>
+
+                        {/* Catch all redirect */}
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                </HashRouter>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
